@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章编辑权限实验</title><style>body{font:16px/1.8 system-ui;color:#183647;background:#f3f7fa;max-width:1080px;margin:6vh auto;padding:18px}
+small,a{color:#006956}div{overflow:auto}table{background:white;border-collapse:collapse;width:100%}
+th,td{white-space:nowrap;text-align:left;padding:14px;border-bottom:1px solid #dae4ec}th{background:#17364a;color:white}details{background:white;padding:16px}summary{cursor:pointer}</style>
+<small>权限回归　 /　 02　 FLASKR</small><h1>谁能修改文章 1？</h1><p>本地执行于 2026-12-26 14:55:45 · Flask 3.1.3 · 临时 SQLite · 独立测试会话，未测试密码登录</p><div><table><tr><th>用户</th><th>身份</th><th>提交标题</th><th>HTTP</th><th>修改前</th><th>修改后</th><th>数据库</th><th>验证</th></tr><tr><td>test</td><td>作者</td><td>test 的修改</td><td>302</td><td>test title</td><td>test 的修改</td><td>已变化</td><td>通过</td></tr><tr><td>other</td><td>非作者</td><td>other 的修改</td><td>403</td><td>test 的修改</td><td>test 的修改</td><td>未变化</td><td>通过</td></tr></table></div><p>两次请求依次访问同一篇文章。302 代表跳转。验证还会比较标题、正文和作者编号，确认作者的输入已保存，非作者没有改动记录。</p>
+<p><a href="examples/tutorial/tests/data.sql">data.sql 第 6–8 行</a> 查初始作者 → <a href="examples/tutorial/flaskr/blog.py">blog.py 第 54–55 行</a> 看授权判断 → <a href="demo.py">demo.py 第 34–38 行</a> 看写入验证。</p>
+<details><summary>下一步，请你补第三种身份</summary>新建一个没有登录会话的测试客户端。提交一次编辑后，检查它跳转到了哪里，再比较数据库前后快照。为什么同样是跳转，结果可能不同？</details>
+<p><a href="../报告.html">返回订单实验</a></p></html>

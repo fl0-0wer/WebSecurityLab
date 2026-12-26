@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>订单访问审计 | 实验 01</title>
+    <style>body{margin:auto;padding:4vw;max-width:900px;font:16px/1.65 system-ui;color:#142e43;background:#f5f7fa}
+    small{color:#00685e;font-weight:bold}h1{margin:8px 0}section{display:flex;gap:1em;flex-wrap:wrap}
+    article{flex:1;background:#17364a;color:white;padding:16px;border-radius:12px}b{font-size:30px;display:block}
+    table{background:white;width:100%;border-collapse:collapse}td,th{padding:12px;text-align:left;border-bottom:1px solid #dae3eb}
+    .flag{background:#fff0df;color:#903e08}details{background:white;padding:16px;margin:14px 0}summary{cursor:pointer;font-weight:bold}
+    div{overflow:auto}button{padding:9px 18px;border:none;border-radius:6px;background:#00685e;color:white;cursor:pointer;margin-bottom:12px}</style>
+    <small>智途业务模拟　 /　 离线实验 01</small><h1>谁看到了订单？</h1>
+    <p>本实验只允许登录用户读取自己的订单。下表来自预设日志，与练习代码的运行结果分开。</p><section><article>原始记录<b>8</b></article><article>去重后<b>7</b></article><article>异常成功<b>2</b></article><article>归属缺失<b>1</b></article></section><style>tr:target{background:#fff0cf}td,th{white-space:nowrap}a{color:#00685e}</style>
+    <h2 id="trace">E05 · 从日志查到授权决定</h2>
+    <p>① <a href="events.jsonl">events.jsonl 第 6 行</a>　用户 7 查订单 103，HTTP 200，日志缺少归属。仅凭这一行无法定性。</p>
+    <p>② <a href="订单表.html#row-103">订单表.html 第 103 号订单</a>　点击查库快照，再返回这里。</p>
+    <p>③ <a href="#row-E05">demo.sqlite3 的 audit 表 · E05</a>　下表是新增教学假设。归属列来自场景快照，未登录时不执行归属检查。最后两组数字分别表示 HTTP 状态和是否返回订单数据。</p>
+    <p>只有“当前重放”由本次运行 read_order 和 policy.py 得到。历史决定与原因是模拟设定，不能用重放证明过去发生了什么。宽表可横向滚动。</p><div><table><tr><th>事件</th><th>请求人</th><th>订单</th><th>归属</th><th>查归属</th><th>历史决定</th><th>历史 HTTP / 数据</th><th>当前重放 / 数据</th><th>模拟说明</th></tr><tr id="row-E01"><td>E01</td><td>7</td><td>101</td><td>7</td><td>是</td><td>允许</td><td>200 / 是</td><td>200 / 是</td><td>本人读到订单</td></tr><tr id="row-E02"><td>E02</td><td>8</td><td>101</td><td>7</td><td>是</td><td>拒绝</td><td>404 / 否</td><td>404 / 否</td><td>隐藏他人订单</td></tr><tr id="row-E03"><td>E03</td><td>8</td><td>101</td><td>7</td><td>是</td><td>拒绝</td><td>200 / 否</td><td>404 / 否</td><td>旧接口以 200 包装拒绝提示</td></tr><tr id="row-E04"><td>E04</td><td>匿名</td><td>102</td><td>8</td><td>否</td><td>未登录</td><td>200 / 否</td><td>401 / 否</td><td>旧接口返回登录提示，未进入归属检查</td></tr><tr id="row-E05"><td>E05</td><td>7</td><td>103</td><td>7</td><td>是</td><td>允许</td><td>200 / 是</td><td>200 / 是</td><td>采集时漏记归属字段</td></tr><tr id="row-E06"><td>E06</td><td>匿名</td><td>102</td><td>8</td><td>否</td><td>未登录</td><td>401 / 否</td><td>401 / 否</td><td>登录检查提前拒绝</td></tr><tr id="row-E07"><td>E07</td><td>7</td><td>101</td><td>7</td><td>是</td><td>允许</td><td>500 / 否</td><td>200 / 是</td><td>通过检查后响应生成失败</td></tr></table></div><details><summary>④ E05 结论与其他差异</summary>
+    <p>模拟设定中，103 归用户 7，授权通过并返回订单。E05 属于采集漏记，建议修复归属字段采集并验证完整性。原始日志仍保留未知值。</p>
+    <p>E03、E04 的历史 200 只返回提示，未提供订单数据。E07 模拟授权后生成响应失败，重放不注入该故障。E03 在原文件出现两次，按事件编号只关联一次。</p></details><h2>events.jsonl · 仅按原始日志初筛</h2><p>— 表示字段缺失。先判断 E02 和 E03，再揭晓。</p>
+    <button onclick="document.querySelectorAll('#raw tr>*:last-child').forEach(x=>x.hidden=!x.hidden)">显示 / 隐藏研判</button>
+    <div><table id="raw"><tr><th>事件</th><th>登录人</th><th>订单</th><th>归属人</th><th>状态码</th><th hidden>研判</th></tr><tr><td>E01</td><td>7</td><td>101</td><td>7</td><td>200</td><td hidden class="">本人成功</td></tr><tr><td>E02</td><td>8</td><td>101</td><td>7</td><td>404</td><td hidden class="">请求被拒绝</td></tr><tr><td>E03</td><td>8</td><td>101</td><td>7</td><td>200</td><td hidden class="flag">非本人成功，需复核</td></tr><tr><td>E04</td><td>—</td><td>102</td><td>8</td><td>200</td><td hidden class="flag">匿名成功，需复核</td></tr><tr><td>E05</td><td>7</td><td>103</td><td>—</td><td>200</td><td hidden class="">归属缺失，待核查</td></tr><tr><td>E06</td><td>—</td><td>102</td><td>8</td><td>401</td><td hidden class="">请求被拒绝</td></tr><tr><td>E07</td><td>7</td><td>101</td><td>7</td><td>500</td><td hidden class="">服务端错误，待核查</td></tr></table></div><details><summary>复盘 · HTTP 200 能证明泄露吗？</summary>
+    <p>E03、E04 违反预期，需要核对授权记录、响应业务码和脱敏字段清单。200 也可能只返回错误提示，不能单凭状态码认定泄露。E02 已拒绝，E05 缺少归属证据。</p>
+    <p>处理建议：在服务端核对会话身份与订单归属，再返回详情。验收时同时断言状态码、响应内容和正常用户能否继续访问。</p></details>
+    <details><summary>E07 · 本人查自己的订单，为什么还会失败？</summary>
+    <p>用户 7 查看自己的订单 101，服务端返回 500。与 E01 对照，两次访问的身份和订单相同，结果却不同。
+    500 表明服务端处理出错，无法据此判断权限校验是否执行或数据是否泄露。应关联请求日志和异常记录排查原因。</p></details>
+    <details><summary>下一步 · 用代码验证</summary><p>编辑 policy.py 中的 can_read，再双击“运行实验.cmd”。预设日志保留原样，用测试结果证明你的改动。</p></details></html>

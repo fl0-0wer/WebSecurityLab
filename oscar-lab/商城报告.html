@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商城订单可见性</title><style>body{max-width:850px;margin:6vh auto;padding:20px;font:17px/1.7 system-ui;color:#16364a;background:#f3f7fa}
+section,details{background:white;padding:20px;margin:16px 0}table{width:100%;text-align:left}td,th{padding:10px;border-bottom:1px solid #d7e3ea}small,a{color:#00695a}summary{cursor:pointer}</style>
+<small>03　DJANGO OSCAR　/　本地 SQLite 实测</small><h1>同一笔订单，两个账户看到了什么？</h1><section>商品　David&#x27;s book × 2　→　购物篮 Submitted　→　订单 100001<br>下单人　alice　 ·　总额 GBP 40.00</section><section><table><tr><th>账户</th><th>列表 HTTP</th><th>列表含订单号</th><th>详情 HTTP</th></tr><tr><td>alice</td><td>200</td><td>是</td><td>200</td></tr><tr><td>bob</td><td>200</td><td>否</td><td>404</td></tr></table></section><details open><summary>练习：为什么两个列表都是 200？</summary>
+两个人都能打开自己的订单列表。判断数据是否隔离，还要看列表里是否有这笔订单，再核对详情响应。尝试把购物数量改为 1，先预测金额，调整第 66 行附近的金额断言后再运行。</details>
+<p><a href="shop.py">查看 shop.py</a> · 44 行加购，48 行创建订单，61 行查看详情。仅验证样例账户与该订单，未走支付、物流或密码登录。</p><a href="../开始演示.html">返回项目首页</a></html>
